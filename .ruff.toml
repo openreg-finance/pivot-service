@@ -1,7 +1,62 @@
-# Ruff config for server/ (QueryService)
+# Ruff config for the QueryService (server/ and scripts/).
 target-version = "py311"
 line-length = 100
 
 [lint]
 select = ["E", "F", "I"]
 ignore = ["E501"]
+
+[format]
+# BASELINE: these files were not `ruff format`-clean when the service was
+# extracted from tomanizer/huey (46 files, ~1.2k changed lines). They are
+# excluded from `ruff format --check` so the extraction PR does not reformat
+# the whole codebase. New files are format-checked by default.
+# To pay down: run `ruff format <file>`, remove it from this list, commit.
+exclude = [
+    "scripts/backend_benchmark_runner.py",
+    "scripts/load_test_query_service.py",
+    "server/cache.py",
+    "server/cache_store_sqlite.py",
+    "server/config.py",
+    "server/datasets.py",
+    "server/engine.py",
+    "server/errors.py",
+    "server/export_service.py",
+    "server/export_store.py",
+    "server/main.py",
+    "server/middleware.py",
+    "server/models.py",
+    "server/prewarm.py",
+    "server/query_budget.py",
+    "server/query_builder.py",
+    "server/relation_builder.py",
+    "server/request_context.py",
+    "server/routers/datasets.py",
+    "server/routers/export.py",
+    "server/routers/query.py",
+    "server/s3.py",
+    "server/tests/conftest.py",
+    "server/tests/test_auth.py",
+    "server/tests/test_cache.py",
+    "server/tests/test_cache_sqlite.py",
+    "server/tests/test_correlation.py",
+    "server/tests/test_datasets_cache.py",
+    "server/tests/test_engine.py",
+    "server/tests/test_error_contract.py",
+    "server/tests/test_export_api.py",
+    "server/tests/test_export_service.py",
+    "server/tests/test_export_store.py",
+    "server/tests/test_integration.py",
+    "server/tests/test_logging.py",
+    "server/tests/test_models.py",
+    "server/tests/test_prewarm.py",
+    "server/tests/test_query_budget.py",
+    "server/tests/test_query_builder.py",
+    "server/tests/test_query_cache_api.py",
+    "server/tests/test_query_cells_api.py",
+    "server/tests/test_query_tuples_api.py",
+    "server/tests/test_relation_builder.py",
+    "server/tests/test_s3.py",
+    "server/tests/test_sample_seeding.py",
+    "server/tests/test_validation_errors.py",
+]
