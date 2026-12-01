@@ -1,0 +1,22 @@
+pivot-service
+Copyright (c) 2026 openreg-finance contributors
+
+This project is derived from Huey and is distributed under the MIT License
+(see LICENSE). The original copyright notice in LICENSE is retained.
+
+Huey
+  Copyright (c) 2023 and onwards, Roland Bouman
+  https://github.com/rpbouman/huey
+  Licensed under the MIT License.
+
+Origin of this repository
+  The QueryService backend (server/), its documentation (docs/server/ and
+  related backend docs), backend scripts, docker-compose.yml and CI workflows
+  were extracted, with their git history, from the fork tomanizer/huey:
+
+    Repository: https://github.com/tomanizer/huey
+    Branch:     dev
+    Commit:     d2fc0b108d551eab7bb7240eb20e65fff0157237
+
+  The extraction used `git filter-repo` and kept only the paths listed in the
+  README ("Provenance"). Huey's browser UI was not carried over.

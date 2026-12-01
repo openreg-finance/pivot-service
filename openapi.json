@@ -1,0 +1,1866 @@
+{
+  "components": {
+    "schemas": {
+      "AxesSpec": {
+        "description": "Typed axes specification grouping row dimensions, column dimensions, and measures.",
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/AxisField"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/MeasureSpec"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AxisField"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "title": "AxesSpec",
+        "type": "object"
+      },
+      "AxisField": {
+        "description": "A dimension field referenced in a cells or export query axis.",
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "title": "AxisField",
+        "type": "object"
+      },
+      "CellsResponse": {
+        "description": "Response envelope for the v1 cells endpoint.",
+        "properties": {
+          "cells": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "columns": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaResponse"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "window": {
+            "additionalProperties": true,
+            "title": "Window",
+            "type": "object"
+          }
+        },
+        "required": [
+          "rows",
+          "columns",
+          "cells",
+          "window",
+          "meta"
+        ],
+        "title": "CellsResponse",
+        "type": "object"
+      },
+      "CellsWindowRequest": {
+        "description": "Top-level cells window request for row/column pagination.",
+        "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WindowPagingSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WindowPagingSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "CellsWindowRequest",
+        "type": "object"
+      },
+      "DateRangeRange": {
+        "description": "Inclusive start/end date range used to scope queries.",
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "type": {
+            "const": "range",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "start",
+          "end"
+        ],
+        "title": "DateRangeRange",
+        "type": "object"
+      },
+      "DateRangeSingle": {
+        "description": "Single-day date range used to scope queries.",
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "type": {
+            "const": "single",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "date"
+        ],
+        "title": "DateRangeSingle",
+        "type": "object"
+      },
+      "ExportLinks": {
+        "description": "HATEOAS links for export resources.",
+        "properties": {
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "self": {
+            "title": "Self",
+            "type": "string"
+          }
+        },
+        "required": [
+          "self",
+          "file"
+        ],
+        "title": "ExportLinks",
+        "type": "object"
+      },
+      "ExportListItem": {
+        "description": "Single export item returned by GET /api/v1/exports.",
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "dataset_id": {
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "export_id": {
+            "title": "Export Id",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "parquet",
+              "csv",
+              "sqlite",
+              "duckdb",
+              "csv_with_bom",
+              "ndjson"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/ExportLinks"
+          },
+          "row_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Count"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "export_id",
+          "dataset_id",
+          "status",
+          "format",
+          "created_at",
+          "expires_at",
+          "links"
+        ],
+        "title": "ExportListItem",
+        "type": "object"
+      },
+      "ExportListResponse": {
+        "description": "Cursor-paginated export listing.",
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExportListItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ExportListResponse",
+        "type": "object"
+      },
+      "ExportQueryBody": {
+        "description": "Body for export submission requests.",
+        "properties": {
+          "axes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AxesSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "export_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Export Type"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TupleFilter"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filters"
+          },
+          "format": {
+            "default": "parquet",
+            "enum": [
+              "parquet",
+              "csv",
+              "sqlite",
+              "duckdb",
+              "csv_with_bom",
+              "ndjson"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "max_rows": {
+            "default": 10000,
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Max Rows",
+            "type": "integer"
+          }
+        },
+        "title": "ExportQueryBody",
+        "type": "object"
+      },
+      "ExportResponse": {
+        "description": "Response returned immediately after submitting an export job.",
+        "properties": {
+          "dataset_id": {
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "export_id": {
+            "title": "Export Id",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/ExportLinks"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "export_id",
+          "dataset_id",
+          "status",
+          "links"
+        ],
+        "title": "ExportResponse",
+        "type": "object"
+      },
+      "ExportStatusResponse": {
+        "description": "Status response for polling export progress and download URL.",
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "dataset_id": {
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Url"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "export_id": {
+            "title": "Export Id",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "parquet",
+              "csv",
+              "sqlite",
+              "duckdb",
+              "csv_with_bom",
+              "ndjson"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/ExportLinks"
+          },
+          "progress_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress Pct"
+          },
+          "row_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Count"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "export_id",
+          "dataset_id",
+          "status",
+          "format",
+          "created_at",
+          "expires_at",
+          "links"
+        ],
+        "title": "ExportStatusResponse",
+        "type": "object"
+      },
+      "ExportSubmitRequest": {
+        "additionalProperties": false,
+        "description": "Request body for POST /api/v1/datasets/{dataset_id}/exports.",
+        "properties": {
+          "date_range": {
+            "discriminator": {
+              "mapping": {
+                "range": "#/components/schemas/DateRangeRange",
+                "single": "#/components/schemas/DateRangeSingle"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DateRangeSingle"
+              },
+              {
+                "$ref": "#/components/schemas/DateRangeRange"
+              }
+            ],
+            "title": "Date Range"
+          },
+          "query": {
+            "$ref": "#/components/schemas/ExportQueryBody",
+            "default": {
+              "format": "parquet",
+              "max_rows": 10000
+            }
+          }
+        },
+        "required": [
+          "date_range"
+        ],
+        "title": "ExportSubmitRequest",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "MeasureSpec": {
+        "description": "An aggregated measure with a required aggregation function and optional alias.",
+        "properties": {
+          "aggregation": {
+            "default": "sum",
+            "enum": [
+              "sum",
+              "avg",
+              "min",
+              "max",
+              "count",
+              "distinct_count",
+              "median",
+              "mode",
+              "stdev",
+              "variance",
+              "geomean",
+              "entropy",
+              "kurtosis",
+              "skewness",
+              "mad",
+              "and",
+              "or",
+              "count_if_true",
+              "count_if_false",
+              "list",
+              "unique_list",
+              "first",
+              "last",
+              "histogram"
+            ],
+            "title": "Aggregation",
+            "type": "string"
+          },
+          "alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alias"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "sort_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort By"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "title": "MeasureSpec",
+        "type": "object"
+      },
+      "MemberItem": {
+        "description": "Single member row returned by the v1 members endpoint.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "count"
+        ],
+        "title": "MemberItem",
+        "type": "object"
+      },
+      "MetaResponse": {
+        "description": "Common query execution metadata returned by v1 query endpoints.",
+        "properties": {
+          "cache_status": {
+            "title": "Cache Status",
+            "type": "string"
+          },
+          "execution_ms": {
+            "title": "Execution Ms",
+            "type": "number"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "required": [
+          "execution_ms",
+          "cache_status"
+        ],
+        "title": "MetaResponse",
+        "type": "object"
+      },
+      "PagingResponse": {
+        "description": "Paging metadata returned alongside tuple/picklist responses.",
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "returned": {
+            "title": "Returned",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit",
+          "offset",
+          "returned"
+        ],
+        "title": "PagingResponse",
+        "type": "object"
+      },
+      "PagingSpec": {
+        "description": "Client paging request with bounds to protect the engine.",
+        "properties": {
+          "limit": {
+            "default": 100,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "PagingSpec",
+        "type": "object"
+      },
+      "PicklistResponse": {
+        "description": "Response envelope for the v1 members endpoint.",
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MemberItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaResponse"
+          },
+          "paging": {
+            "$ref": "#/components/schemas/PagingResponse"
+          },
+          "total_count": {
+            "title": "Total Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "field",
+          "total_count",
+          "items",
+          "paging",
+          "meta"
+        ],
+        "title": "PicklistResponse",
+        "type": "object"
+      },
+      "QueryCellsRequest": {
+        "additionalProperties": false,
+        "description": "POST /api/v1/datasets/{dataset_id}/query/cells body.",
+        "properties": {
+          "axes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AxesSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date_range": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "range": "#/components/schemas/DateRangeRange",
+                    "single": "#/components/schemas/DateRangeSingle"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DateRangeSingle"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DateRangeRange"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Range"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TupleFilter"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filters"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellsWindowRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "QueryCellsRequest",
+        "type": "object"
+      },
+      "QueryPicklistRequest": {
+        "additionalProperties": false,
+        "description": "POST /api/v1/datasets/{dataset_id}/query/members body.",
+        "properties": {
+          "date_range": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "range": "#/components/schemas/DateRangeRange",
+                    "single": "#/components/schemas/DateRangeSingle"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DateRangeSingle"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DateRangeRange"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Range"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TupleFilter"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filters"
+          },
+          "paging": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PagingSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "search": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "",
+            "title": "Search"
+          }
+        },
+        "title": "QueryPicklistRequest",
+        "type": "object"
+      },
+      "QueryTuplesRequest": {
+        "additionalProperties": false,
+        "description": "POST /api/v1/datasets/{dataset_id}/query/tuples body.",
+        "properties": {
+          "date_range": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "range": "#/components/schemas/DateRangeRange",
+                    "single": "#/components/schemas/DateRangeSingle"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DateRangeSingle"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DateRangeRange"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Range"
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TupleFieldSpec"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fields"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TupleFilter"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filters"
+          },
+          "paging": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PagingSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "QueryTuplesRequest",
+        "type": "object"
+      },
+      "TupleFieldSpec": {
+        "description": "Dimension or measure requested in tuple queries, with sort/totals flags.",
+        "properties": {
+          "derivation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derivation"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "include_totals": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include Totals"
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "title": "TupleFieldSpec",
+        "type": "object"
+      },
+      "TupleFilter": {
+        "description": "Filter expression applied to tuple/cell queries.",
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "operator": {
+            "enum": [
+              "include",
+              "exclude",
+              "like",
+              "between",
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "is_null",
+              "not_null"
+            ],
+            "title": "Operator",
+            "type": "string"
+          },
+          "values": {
+            "items": {},
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "field",
+          "operator"
+        ],
+        "title": "TupleFilter",
+        "type": "object"
+      },
+      "TupleItem": {
+        "additionalProperties": true,
+        "description": "Single tuple row returned by the v1 tuples endpoint.",
+        "properties": {
+          "grouping_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grouping Id"
+          }
+        },
+        "title": "TupleItem",
+        "type": "object"
+      },
+      "TuplesResponse": {
+        "description": "Response envelope for the v1 tuples endpoint.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TupleItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaResponse"
+          },
+          "paging": {
+            "$ref": "#/components/schemas/PagingResponse"
+          },
+          "total_count": {
+            "title": "Total Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_count",
+          "items",
+          "paging",
+          "meta"
+        ],
+        "title": "TuplesResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WindowPagingSpec": {
+        "description": "Offset/limit window used by v1 cells requests.",
+        "properties": {
+          "limit": {
+            "default": 100,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "WindowPagingSpec",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Huey OLAP query service for S3-backed parquet datasets. Set X-API-Key header when authentication is enabled.",
+    "title": "QueryService",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/datasets": {
+      "get": {
+        "description": "GET /api/v1/datasets.",
+        "operationId": "list_datasets_api_v1_datasets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Datasets Api V1 Datasets Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "List Datasets",
+        "tags": [
+          "datasets"
+        ]
+      }
+    },
+    "/api/v1/datasets/{dataset_id}": {
+      "get": {
+        "description": "GET /api/v1/datasets/{dataset_id}.",
+        "operationId": "get_dataset_api_v1_datasets__dataset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Get Dataset",
+        "tags": [
+          "datasets"
+        ]
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/exports": {
+      "post": {
+        "description": "POST /api/v1/datasets/{dataset_id}/exports.",
+        "operationId": "post_export_api_v1_datasets__dataset_id__exports_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportSubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Post Export",
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/query/cells": {
+      "post": {
+        "description": "POST /api/v1/datasets/{dataset_id}/query/cells.",
+        "operationId": "post_query_cells_api_v1_datasets__dataset_id__query_cells_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryCellsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CellsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Post Query Cells",
+        "tags": [
+          "query"
+        ]
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/query/members": {
+      "post": {
+        "description": "POST /api/v1/datasets/{dataset_id}/query/members.",
+        "operationId": "post_query_members_api_v1_datasets__dataset_id__query_members_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryPicklistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PicklistResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Post Query Members",
+        "tags": [
+          "query"
+        ]
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/query/tuples": {
+      "post": {
+        "description": "POST /api/v1/datasets/{dataset_id}/query/tuples.",
+        "operationId": "post_query_tuples_api_v1_datasets__dataset_id__query_tuples_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryTuplesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TuplesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Post Query Tuples",
+        "tags": [
+          "query"
+        ]
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/schema": {
+      "get": {
+        "description": "GET /api/v1/datasets/{dataset_id}/schema.",
+        "operationId": "get_dataset_schema_api_v1_datasets__dataset_id__schema_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Get Dataset Schema",
+        "tags": [
+          "datasets"
+        ]
+      }
+    },
+    "/api/v1/exports": {
+      "get": {
+        "description": "GET /api/v1/exports.",
+        "operationId": "list_exports_api_v1_exports_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "processing",
+                    "complete",
+                    "failed",
+                    "expired",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "List Exports",
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "/api/v1/exports/{export_id}": {
+      "delete": {
+        "description": "DELETE /api/v1/exports/{export_id}.",
+        "operationId": "delete_export_api_v1_exports__export_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Delete Export",
+        "tags": [
+          "export"
+        ]
+      },
+      "get": {
+        "description": "GET /api/v1/exports/{export_id}.",
+        "operationId": "get_export_status_api_v1_exports__export_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Get Export Status",
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "/api/v1/exports/{export_id}/file": {
+      "get": {
+        "description": "GET /api/v1/exports/{export_id}/file.",
+        "operationId": "download_export_api_v1_exports__export_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Download Export",
+        "tags": [
+          "export"
+        ]
+      },
+      "head": {
+        "description": "HEAD /api/v1/exports/{export_id}/file.",
+        "operationId": "head_export_file_api_v1_exports__export_id__file_head",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Head Export File",
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "/health/liveness": {
+      "get": {
+        "description": "Basic liveness: process is running.",
+        "operationId": "liveness_health_liveness_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Liveness Health Liveness Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/readiness": {
+      "get": {
+        "description": "Readiness: service is ready to accept traffic (engine must be healthy).",
+        "operationId": "readiness_health_readiness_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Readiness",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "Alias for /health/readiness (e.g. Docker HEALTHCHECK, Kubernetes).",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ready",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/startup": {
+      "get": {
+        "description": "Startup probe: 200 when prewarm is complete, 503 otherwise.",
+        "operationId": "startup_health_startup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Startup",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  }
+}
